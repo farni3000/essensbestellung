@@ -102,7 +102,7 @@ ergänzt die bekannten Bestandsrezepte um Mengen. Danach werden Mengen nur noch
   aber nie automatisch gespeichert – die Kategorie-Seite zeigt ein
   vorausgefülltes `RecipeForm`. Env: `DEEPSEEK_API_KEY` (nur serverseitig, in
   `.env.local`, Beispiel in `.env.example`), optional `DEEPSEEK_MODEL`
-  (Standard `deepseek-chat`) und `DEEPSEEK_BASE_URL`.
+  (Standard `deepseek-flash`) und `DEEPSEEK_BASE_URL`.
 - Die DB-Datei und WAL-Dateien sind gitignored. Keine Seed-Daten im Repo.
 
 ## UI

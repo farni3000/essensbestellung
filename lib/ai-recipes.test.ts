@@ -225,7 +225,7 @@ describe("generateRecipeDraft", () => {
       response_format: { type: string };
       messages: { role: string; content: string }[];
     };
-    expect(body.model).toBe("deepseek-chat");
+    expect(body.model).toBe("deepseek-flash");
     expect(body.response_format).toEqual({ type: "json_object" });
     expect(body.messages[0].role).toBe("system");
     expect(body.messages[1].content).toContain("HOHER Relevanz");

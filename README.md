@@ -87,7 +87,7 @@ du unter <https://platform.deepseek.com/api_keys>). Dazu `.env.example` nach
 DEEPSEEK_API_KEY=sk-...
 ```
 
-Optional lassen sich `DEEPSEEK_MODEL` (Standard `deepseek-chat`) und
+Optional lassen sich `DEEPSEEK_MODEL` (Standard `deepseek-flash`) und
 `DEEPSEEK_BASE_URL` (Standard `https://api.deepseek.com`) setzen. Nach einer
 Änderung an `.env.local` den Dev-Server neu starten. Ohne Key bleiben alle
 anderen Funktionen nutzbar; der KI-Button zeigt dann einen Hinweis. Der Key

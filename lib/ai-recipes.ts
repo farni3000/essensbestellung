@@ -5,7 +5,7 @@ import type { Ingredient, Recipe, RecipeInput } from "./types";
 import { validateRecipeInput } from "./validation";
 
 const DEFAULT_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_MODEL = "deepseek-chat";
+const DEFAULT_MODEL = "deepseek-flash";
 const REQUEST_TIMEOUT_MS = 90_000;
 const MAX_AMOUNT = 10_000;
 const MAX_INGREDIENTS = 100;
