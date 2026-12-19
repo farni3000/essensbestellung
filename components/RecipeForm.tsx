@@ -7,7 +7,7 @@ import { Check, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { saveRecipeAction } from "@/lib/actions";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import type { CategorySlug } from "@/lib/categories";
-import type { Recipe } from "@/lib/types";
+import type { Recipe, RecipeInput } from "@/lib/types";
 
 type IngredientRow = {
   key: string;
@@ -55,7 +55,7 @@ export function RecipeForm({
   onSaved,
   onCancel,
 }: {
-  initial?: Recipe;
+  initial?: Recipe | RecipeInput;
   mode: "create" | "edit";
   defaultCategory?: CategorySlug;
   onSaved?: (id: string) => void;
@@ -167,8 +167,10 @@ export function RecipeForm({
         name: row.name,
       }));
 
+    const initialId = initial && "id" in initial ? initial.id : null;
+
     setPending(true);
-    const result = await saveRecipeAction(initial?.id ?? null, {
+    const result = await saveRecipeAction(initialId, {
       name,
       link,
       notes,
@@ -423,7 +425,7 @@ export function RecipeForm({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        {mode === "edit" ? (
+        {mode === "edit" || onCancel ? (
           <button
             type="button"
             onClick={onCancel}

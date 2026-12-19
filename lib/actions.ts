@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { generateRecipeDraft } from "./ai-recipes";
+import type { GeneratedRecipeResult } from "./ai-recipes";
 import { CATEGORY_SLUGS, isCategorySlug } from "./categories";
 import {
   createRecipe,
   deleteRecipe,
   getRecipe,
   getSuggestion,
+  listRecipes,
   markCooked,
   undoLastCook,
   updateRecipe,
@@ -94,4 +97,13 @@ export async function suggestAction(
     ? excludeIds.filter((id): id is string => typeof id === "string")
     : [];
   return getSuggestion(category, safeExcludeIds);
+}
+
+export async function generateRecipeAction(
+  category: string,
+): Promise<GeneratedRecipeResult> {
+  if (!isCategorySlug(category)) {
+    return { ok: false, error: "Unbekannte Kategorie." };
+  }
+  return generateRecipeDraft(category, listRecipes());
 }

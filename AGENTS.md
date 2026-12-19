@@ -37,7 +37,8 @@ npm test
 - `app/k/[category]/page.tsx` – Kategorie-Seite, lädt Rezepte serverseitig
 - `app/rezept/neu/page.tsx` – Neues Rezept, optional `?kategorie=...`
 - `app/rezept/[id]/page.tsx` – Rezept-Detail
-- `components/CategoryView.tsx` – Kategorie-UI, Würfeln, Quick-Cook, Toasts
+- `components/CategoryView.tsx` – Kategorie-UI, Würfeln, KI-Rezept-Button mit
+  Vorschlagsformular, Quick-Cook, Toasts
 - `components/SuggestionModal.tsx` – Vorschlags-Dialog mit Gekocht/Undo
 - `components/RecipeDetail.tsx` – Detailansicht und Inline-Bearbeitung
 - `components/RecipeForm.tsx` – Erstellen/Bearbeiten, Zutaten mit Menge/Einheit
@@ -49,6 +50,8 @@ npm test
 - `lib/weighting.ts` – reine Gewichtungs-/Auswahl-Logik
 - `lib/ingredients.ts` – Mengen skalieren und formatieren
 - `lib/validation.ts` – Eingabevalidierung und Link-Normalisierung
+- `lib/ai-recipes.ts` – KI-Rezept: Prompt mit Kategorie-Gewichtung,
+  DeepSeek-Aufruf, JSON-Bereinigung
 - `lib/format.ts` – „zuletzt gekocht“ und WhatsApp-Format
 - `public/images/categories/*.svg` – handgebaute Kategorie-Illustrationen
 
@@ -92,6 +95,14 @@ ergänzt die bekannten Bestandsrezepte um Mengen. Danach werden Mengen nur noch
 - Links werden mit `https://` ergänzt und nur für `http`/`https` akzeptiert.
 - Mindestens eine Kategorie und eine Zutat sind Pflicht; die Personenzahl muss
   eine ganze Zahl zwischen 1 und 20 sein.
+- KI-Rezept: `generateRecipeAction` → `generateRecipeDraft(category,
+  listRecipes())`. Prompt enthält alle Rezepte; gleiche Kategorie = hohe
+  Relevanz, andere = niedrige. Ziel-Personenzahl ist `defaultServings` der
+  Kategorie. Antwort wird bereinigt und durch `validateRecipeInput` geschickt,
+  aber nie automatisch gespeichert – die Kategorie-Seite zeigt ein
+  vorausgefülltes `RecipeForm`. Env: `DEEPSEEK_API_KEY` (nur serverseitig, in
+  `.env.local`, Beispiel in `.env.example`), optional `DEEPSEEK_MODEL`
+  (Standard `deepseek-chat`) und `DEEPSEEK_BASE_URL`.
 - Die DB-Datei und WAL-Dateien sind gitignored. Keine Seed-Daten im Repo.
 
 ## UI

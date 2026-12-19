@@ -9,6 +9,11 @@ kopieren und per gewichtetem Zufall entscheiden, was als Nächstes gekocht wird.
   Rezeptliste. Ein Rezept kann in mehreren Kategorien liegen.
 - **Rezepte anlegen und bearbeiten** – Name, Zutatenliste, optionaler Link zum
   Originalrezept (z. B. Chefkoch) und optionaler Freitext zur Zubereitung.
+- **KI-Rezept** – auf jeder Kategorie-Seite erfindet DeepSeek ein neues Rezept
+  für die Personenzahl der Kategorie (Normal 4, Zu dritt 3, Alleine 1). Die
+  bisherigen Rezepte dienen als Geschmacksvorlage, wobei Rezepte aus derselben
+  Kategorie höher gewichtet werden. Der Vorschlag landet vorausgefüllt im
+  Rezeptformular und wird erst nach dem Prüfen gespeichert.
 - **Mengen mit Einheit** – jede Zutat hat Menge, Einheit und Namen. Zutaten
   ohne sinnvolle Menge (z. B. Preiselbeermarmelade) bleiben einfach ohne Menge
   stehen.
@@ -74,6 +79,20 @@ Alternativ direkt:
 npm run dev
 ```
 
+Für die KI-Rezeptgenerierung braucht die App einen DeepSeek-API-Key (bekommst
+du unter <https://platform.deepseek.com/api_keys>). Dazu `.env.example` nach
+`.env.local` kopieren und eintragen:
+
+```bash
+DEEPSEEK_API_KEY=sk-...
+```
+
+Optional lassen sich `DEEPSEEK_MODEL` (Standard `deepseek-chat`) und
+`DEEPSEEK_BASE_URL` (Standard `https://api.deepseek.com`) setzen. Nach einer
+Änderung an `.env.local` den Dev-Server neu starten. Ohne Key bleiben alle
+anderen Funktionen nutzbar; der KI-Button zeigt dann einen Hinweis. Der Key
+bleibt serverseitig und gelangt nie in den Browser.
+
 ## Bedienung
 
 1. Auf der Startseite eine Runde wählen: **Normal**, **Zu dritt** oder
@@ -85,6 +104,10 @@ npm run dev
    zurückgenommen.
 4. Über **Neues Rezept** ein Rezept anlegen. Die Kategorie ist dabei schon
    vorausgewählt; die Personenzahl für die Zutaten lässt sich separat einstellen.
+   Alternativ **KI-Rezept für … Personen** drücken: Der Vorschlag erscheint
+   darunter im Formular, kann angepasst und dann gespeichert oder verworfen
+   werden. Dabei werden Name und Zutaten der bisherigen Rezepte an DeepSeek
+   geschickt (Rezepte der gleichen Kategorie mit höherer Gewichtung).
 5. Im Rezept **Zutaten kopieren** drücken und die Liste in WhatsApp einfügen.
    Mit dem Personen-Stepper bei den Zutaten kann man die Mengen vorher
    skalieren.

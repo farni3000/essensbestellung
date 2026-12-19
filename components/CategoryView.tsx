@@ -6,12 +6,19 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Dices, Loader2, Plus, Sparkles } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { RecipeCard } from "@/components/RecipeCard";
+import { RecipeForm } from "@/components/RecipeForm";
 import { SuggestionModal } from "@/components/SuggestionModal";
 import { Toast } from "@/components/Toast";
-import { markCookedAction, suggestAction, undoCookAction } from "@/lib/actions";
+import {
+  generateRecipeAction,
+  markCookedAction,
+  suggestAction,
+  undoCookAction,
+} from "@/lib/actions";
 import type { Category } from "@/lib/categories";
 import { celebrate } from "@/lib/celebrate";
-import type { Recipe } from "@/lib/types";
+import { formatServingsLabel } from "@/lib/ingredients";
+import type { Recipe, RecipeInput } from "@/lib/types";
 
 export function CategoryView({
   category,
@@ -28,6 +35,34 @@ export function CategoryView({
   const [cookPending, setCookPending] = useState(false);
   const [quickCookId, setQuickCookId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [draft, setDraft] = useState<{
+    key: number;
+    recipe: RecipeInput;
+  } | null>(null);
+
+  async function handleGenerate() {
+    if (generating) return;
+
+    setGenerating(true);
+    const result = await generateRecipeAction(category.slug);
+    setGenerating(false);
+
+    if (!result.ok) {
+      setToast(result.error);
+      return;
+    }
+
+    setDraft((previous) => ({
+      key: (previous?.key ?? 0) + 1,
+      recipe: result.draft,
+    }));
+    requestAnimationFrame(() => {
+      document
+        .getElementById("ai-draft")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 
   async function roll(excludeCurrent: boolean, openModal: boolean) {
     if (recipes.length === 0) {
@@ -128,14 +163,54 @@ export function CategoryView({
           </h1>
           <p className="mt-2 font-medium text-ink-soft">{category.tagline}</p>
         </div>
-        <Link
-          href={`/rezept/neu?kategorie=${category.slug}`}
-          className="btn btn-secondary"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.8} />
-          Neues Rezept
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={generating}
+            className="btn btn-secondary"
+          >
+            {generating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="h-4 w-4" strokeWidth={2.6} />
+            )}
+            {generating
+              ? "Erfinde Rezept …"
+              : `KI-Rezept für ${formatServingsLabel(category.defaultServings)}`}
+          </button>
+          <Link
+            href={`/rezept/neu?kategorie=${category.slug}`}
+            className="btn btn-secondary"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.8} />
+            Neues Rezept
+          </Link>
+        </div>
       </section>
+
+      {draft ? (
+        <section id="ai-draft" className="mt-8 scroll-mt-6">
+          <div className="mb-4">
+            <span className="chip bg-mustard/30">KI-Vorschlag</span>
+            <h2 className="mt-2 font-display text-3xl font-extrabold">
+              Prüfen &amp; speichern
+            </h2>
+            <p className="mt-1 max-w-xl text-sm font-medium text-ink-soft">
+              Der Vorschlag ist für {formatServingsLabel(category.defaultServings)}{" "}
+              in „{category.label}“ gedacht. Du kannst alles anpassen und dann
+              speichern – oder ihn verwerfen.
+            </p>
+          </div>
+          <RecipeForm
+            key={draft.key}
+            mode="create"
+            initial={draft.recipe}
+            defaultCategory={category.slug}
+            onCancel={() => setDraft(null)}
+          />
+        </section>
+      ) : null}
 
       <section
         className="relative mt-7 overflow-hidden rounded-[2rem] border-2 border-ink p-6 shadow-[6px_6px_0_0_#2b2118] sm:p-8"
